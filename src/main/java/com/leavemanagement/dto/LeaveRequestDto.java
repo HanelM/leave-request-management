@@ -6,6 +6,8 @@ public class LeaveRequestDto {
     private LocalDate startDate;
     private LocalDate endDate;
     private String reason;
+    private String leaveType; // "ANNUAL" or "MEDICAL"
+    private String medicalCertificateUrl;
 
     // Getters and Setters
     public LocalDate getStartDate() { return startDate; }
@@ -16,4 +18,10 @@ public class LeaveRequestDto {
 
     public String getReason() { return reason; }
     public void setReason(String reason) { this.reason = reason; }
+
+    public String getLeaveType() { return leaveType; }
+    public void setLeaveType(String leaveType) { this.leaveType = leaveType; }
+
+    public String getMedicalCertificateUrl() { return medicalCertificateUrl; }
+    public void setMedicalCertificateUrl(String medicalCertificateUrl) { this.medicalCertificateUrl = medicalCertificateUrl; }
 }

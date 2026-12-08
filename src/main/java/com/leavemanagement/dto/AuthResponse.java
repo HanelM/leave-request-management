@@ -6,6 +6,7 @@ public class AuthResponse {
     private String role;
     private String firstName;
     private String lastName;
+    private int remainingAnnualLeaveDays;
 
     public AuthResponse(String message, String email, String role, String firstName, String lastName) {
         this.message = message;
@@ -13,6 +14,16 @@ public class AuthResponse {
         this.role = role;
         this.firstName = firstName;
         this.lastName = lastName;
+        this.remainingAnnualLeaveDays = 20; // Default fallback
+    }
+
+    public AuthResponse(String message, String email, String role, String firstName, String lastName, int remainingAnnualLeaveDays) {
+        this.message = message;
+        this.email = email;
+        this.role = role;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.remainingAnnualLeaveDays = remainingAnnualLeaveDays;
     }
 
     // Getters and Setters
@@ -30,4 +41,7 @@ public class AuthResponse {
 
     public String getLastName() { return lastName; }
     public void setLastName(String lastName) { this.lastName = lastName; }
+
+    public int getRemainingAnnualLeaveDays() { return remainingAnnualLeaveDays; }
+    public void setRemainingAnnualLeaveDays(int remainingAnnualLeaveDays) { this.remainingAnnualLeaveDays = remainingAnnualLeaveDays; }
 }

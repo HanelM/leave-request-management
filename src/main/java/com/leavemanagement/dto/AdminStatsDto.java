@@ -5,12 +5,16 @@ public class AdminStatsDto {
     private long pendingRequests;
     private long approvedRequests;
     private long rejectedRequests;
+    private long annualLeaveCount;
+    private long medicalLeaveCount;
 
-    public AdminStatsDto(long totalEmployees, long pendingRequests, long approvedRequests, long rejectedRequests) {
+    public AdminStatsDto(long totalEmployees, long pendingRequests, long approvedRequests, long rejectedRequests, long annualLeaveCount, long medicalLeaveCount) {
         this.totalEmployees = totalEmployees;
         this.pendingRequests = pendingRequests;
         this.approvedRequests = approvedRequests;
         this.rejectedRequests = rejectedRequests;
+        this.annualLeaveCount = annualLeaveCount;
+        this.medicalLeaveCount = medicalLeaveCount;
     }
 
     // Getters and Setters
@@ -44,5 +48,21 @@ public class AdminStatsDto {
 
     public void setRejectedRequests(long rejectedRequests) {
         this.rejectedRequests = rejectedRequests;
+    }
+
+    public long getAnnualLeaveCount() {
+        return annualLeaveCount;
+    }
+
+    public void setAnnualLeaveCount(long annualLeaveCount) {
+        this.annualLeaveCount = annualLeaveCount;
+    }
+
+    public long getMedicalLeaveCount() {
+        return medicalLeaveCount;
+    }
+
+    public void setMedicalLeaveCount(long medicalLeaveCount) {
+        this.medicalLeaveCount = medicalLeaveCount;
     }
 }

@@ -34,11 +34,21 @@ public class UserService {
         String hashedPassword =
                 passwordEncoder.encode(request.getPassword());
 
+        String profession = (request.getProfession() != null && !request.getProfession().trim().isEmpty())
+                ? request.getProfession().trim()
+                : "Software Engineer";
+
+        String department = (request.getDepartment() != null && !request.getDepartment().trim().isEmpty())
+                ? request.getDepartment().trim()
+                : "Engineering";
+
         User user = new User(
                 request.getFirstName().trim(),
                 request.getLastName().trim(),
                 email,
                 hashedPassword,
+                profession,
+                department,
                 UserRole.EMPLOYEE
         );
 
@@ -53,8 +63,25 @@ public class UserService {
         }
     }
 
-    private UserResponse convertToResponse(User user) {
+    public User authenticate(String email, String rawPassword) {
+        String normalizedEmail = email.trim().toLowerCase();
+        User user = userRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new RuntimeException("Invalid email or password"));
 
+        // Check if user was registered via Google OAuth (empty password)
+        if (user.getPassword() == null || user.getPassword().isEmpty()) {
+            throw new RuntimeException("This account uses Google Sign-In. Please use the Google button.");
+        }
+
+        // Verify password hash for local users
+        if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
+            throw new RuntimeException("Invalid email or password");
+        }
+
+        return user;
+    }
+
+    private UserResponse convertToResponse(User user) {
         return new UserResponse(
                 user.getId(),
                 user.getFirstName(),

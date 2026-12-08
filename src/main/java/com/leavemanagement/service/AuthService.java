@@ -40,11 +40,21 @@ public class AuthService {
             throw new IllegalArgumentException("This email address is already registered in the system.");
         }
 
+        String profession = (request.getProfession() != null && !request.getProfession().trim().isEmpty())
+                ? request.getProfession().trim()
+                : "Software Engineer";
+
+        String department = (request.getDepartment() != null && !request.getDepartment().trim().isEmpty())
+                ? request.getDepartment().trim()
+                : "Engineering";
+
         User employee = new User(
                 request.getFirstName().trim(),
                 request.getLastName().trim(),
                 email,
                 passwordEncoder.encode(request.getPassword()),
+                profession,
+                department,
                 UserRole.EMPLOYEE
         );
 

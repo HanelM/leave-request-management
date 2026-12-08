@@ -3,167 +3,499 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Leave Management System</title>
+    <title>Leave Request Management</title>
+    <link rel="stylesheet" href="style.css">
     <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
-        .container { max-width: 900px; margin: 0 auto; }
-        .card { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        h2, h3 { margin-top: 0; color: #2c3e50; }
-        .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: 600; }
-        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
-        button { background-color: #3498db; color: #fff; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; width: 100%; }
-        button:hover { background-color: #2980b9; }
-        button.btn-danger { background-color: #e74c3c; width: auto; }
-        button.btn-danger:hover { background-color: #c0392b; }
-        button.btn-success { background-color: #2ecc71; width: auto; }
-        button.btn-success:hover { background-color: #27ae60; }
-        .hidden { display: none !important; }
-        .switch-link { text-align: center; margin-top: 15px; font-size: 14px; }
-        .switch-link a { color: #3498db; text-decoration: none; cursor: pointer; font-weight: 600; }
-        .switch-link a:hover { text-decoration: underline; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { padding: 12px; border-bottom: 1px solid #ddd; text-align: left; }
-        th { background-color: #f8f9fa; }
-        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
-        .stat-box { background: #ecf0f1; padding: 15px; border-radius: 6px; text-align: center; }
-        .stat-number { font-size: 24px; font-weight: bold; color: #2c3e50; }
-        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
-        .badge-pending { background: #f39c12; color: #fff; }
-        .badge-approved { background: #2ecc71; color: #fff; }
-        .badge-rejected { background: #e74c3c; color: #fff; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: #fff; padding: 15px 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .search-area-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            flex: 1;
+            max-width: 560px;
+        }
+
+        .search-area-group .search-bar-wrapper {
+            flex: 1;
+            width: auto;
+            max-width: none;
+        }
+
+        .circle-filter-btn {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: #f8fafc;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .circle-filter-btn:hover {
+            background: #eef2ff;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .circle-filter-btn.active-pending {
+            background: var(--warning-light);
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        .circle-filter-btn.active-approved {
+            background: var(--success-light);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .circle-filter-btn.active-rejected {
+            background: var(--danger-light);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .circle-filter-btn.active-date {
+            background: #e0e7ff;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .active-filter-pill {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+
+        .date-range-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+            padding: 14px;
+            z-index: 30;
+            width: 270px;
+        }
+
+        .date-range-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .date-range-grid label {
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+        }
+
+        .date-range-grid input[type="date"] {
+            padding: 7px 8px;
+            font-size: 0.8rem;
+        }
+
+        .date-range-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .date-range-actions button {
+            width: auto;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .date-range-actions .btn-secondary-lite {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .date-range-actions .btn-secondary-lite:hover {
+            background: #cbd5e1;
+        }
+
+        .header-right-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button.filter-reset-btn {
+            width: auto;
+            padding: 7px 12px;
+            font-size: 0.8rem;
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        button.filter-reset-btn:hover {
+            background: #cbd5e1;
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
-
-    <!-- TOP BAR (Hidden until login) -->
-    <div id="topBar" class="top-bar hidden">
-        <div>
-            Logged in as: <strong id="userNameLabel"></strong> (<span id="userEmailLabel"></span>) — Role: <span id="userRoleLabel"></span>
+<aside id="sidebarNav" class="hidden">
+    <div>
+        <div class="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+                <polyline points="9 16 11 18 15 14"></polyline>
+            </svg>
+            <span>Leave Request Management</span>
         </div>
-        <button onclick="logout()" class="btn-danger">Logout</button>
+        <ul class="nav-menu">
+            <li class="nav-item active" id="navDashboard" onclick="switchTab('dashboard', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                Dashboard Feed
+            </li>
+            <li class="nav-item" id="navEmployee" onclick="switchTab('employee', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                My Requests &amp; Leave
+            </li>
+            <li class="nav-item hidden" id="navAdmin" onclick="switchTab('admin', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>
+                Administration Review
+            </li>
+        </ul>
     </div>
-
-    <!-- AUTH SECTION -->
-    <div id="authSection" class="card" style="max-width: 450px; margin: 40px auto;">
-
-        <!-- LOGIN FORM -->
-        <div id="loginFormContainer">
-            <h2>Sign In</h2>
-            <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" id="loginEmail" placeholder="email@gmail.com" autocomplete="off">
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="loginPassword" placeholder="••••••••">
-            </div>
-            <button type="button" onclick="login()">Login</button>
-            <div id="loginError" style="color: red; margin-top: 10px; font-size: 14px;"></div>
-
-            <div class="switch-link">
-                Don't have an account? <a onclick="showRegister()">Register now</a>
-            </div>
-        </div>
-
-        <!-- REGISTER FORM -->
-        <div id="registerFormContainer" class="hidden">
-            <h2>Create Employee Account</h2>
-            <div class="form-group">
-                <label>First Name</label>
-                <input type="text" id="regFirstName" placeholder="FirstName">
-            </div>
-            <div class="form-group">
-                <label>Last Name</label>
-                <input type="text" id="regLastName" placeholder="LastName">
-            </div>
-            <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" id="regEmail" placeholder="email@gmail.com">
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="regPassword" placeholder="••••••••">
-            </div>
-            <button type="button" onclick="register()">Register</button>
-            <div id="regError" style="color: red; margin-top: 10px; font-size: 14px;"></div>
-
-            <div class="switch-link">
-                Already have an account? <a onclick="showLogin()">Sign in</a>
-            </div>
-        </div>
-
+    <div>
+        <ul class="nav-menu">
+            <li class="nav-item" onclick="logout()" style="color: var(--danger);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                Logout
+            </li>
+        </ul>
     </div>
+</aside>
 
-    <!-- MAIN DASHBOARD -->
-    <div id="dashboardSection" class="hidden">
+<div class="main-wrapper">
 
-        <!-- ADMIN VIEW -->
-        <div id="adminView" class="hidden">
-            <div class="card">
-                <h2>Admin Dashboard</h2>
+    <header class="top-bar hidden" id="topHeaderBar">
+        <div class="search-area-group" id="searchAreaGroup">
+            <div class="search-bar-wrapper">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="globalSearchInput" placeholder="Search leaves, employees, status..." oninput="filterTableRecords()">
+                <button type="button" id="clearSearchBtn" class="clear-search-btn hidden" onclick="clearSearch()" title="Clear search">×</button>
+            </div>
+
+            <button type="button" id="statusCircleBtn" class="circle-filter-btn" onclick="cycleStatusFilter()" title="Filter status: All (click for Pending, Approved, Rejected)">
+                All
+            </button>
+
+            <button type="button" id="dateCircleBtn" class="circle-filter-btn" onclick="toggleDateRangePopover(event)" title="Filter by date range (From - To)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </button>
+
+            <span id="activeFilterBadge" class="active-filter-pill hidden"></span>
+
+            <div id="dateRangePopover" class="date-range-popover hidden" onclick="event.stopPropagation()">
+                <div class="date-range-grid">
+                    <div>
+                        <label for="dateFromInput">From</label>
+                        <input type="date" id="dateFromInput" onchange="filterTableRecords()">
+                    </div>
+                    <div>
+                        <label for="dateToInput">To</label>
+                        <input type="date" id="dateToInput" onchange="filterTableRecords()">
+                    </div>
+                </div>
+                <div class="date-range-actions">
+                    <button type="button" class="btn-secondary-lite" onclick="clearDateRange()">Clear</button>
+                    <button type="button" onclick="closeDateRangePopover()">Done</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-right-controls">
+            <button type="button" id="resetFiltersBtn" class="filter-reset-btn hidden" onclick="resetFilters()" title="Reset all filters">Reset</button>
+
+            <div class="user-profile-menu" id="userProfileMenu" onclick="switchTab('employee', document.getElementById('navEmployee'))">
+                <div style="text-align: right;">
+                    <div style="font-weight: 600; font-size: 0.9rem;" id="userNameLabel">User Name</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="userRoleLabel">EMPLOYEE</div>
+                </div>
+                <div class="user-avatar" id="userAvatarInitials">UN</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <div id="authSection" class="card" style="max-width: 480px; margin: 80px auto;">
+            <div id="loginFormContainer">
+                <h2>Sign In to Portal</h2>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="name@company.com" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••">
+                </div>
+                <button type="button" onclick="login()">Sign In</button>
+                <div id="loginError" class="error-msg"></div>
+
+                <div class="divider">or continue with</div>
+
+                <a href="/oauth2/authorization/google" style="text-decoration: none;">
+                    <button type="button" class="btn-google">
+                        <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                        Sign in with Google
+                    </button>
+                </a>
+
+                <div class="switch-link">
+                    Don't have an account? <a onclick="showRegister()">Register now</a>
+                </div>
+            </div>
+
+            <div id="registerFormContainer" class="hidden">
+                <h2>Create Employee Account</h2>
+                <div class="form-group"><label>First Name</label><input type="text" id="regFirstName" placeholder="John"></div>
+                <div class="form-group"><label>Last Name</label><input type="text" id="regLastName" placeholder="Doe"></div>
+                <div class="form-group"><label>Email Address</label><input type="email" id="regEmail" placeholder="name@company.com"></div>
+                <div class="form-group"><label>Profession / Job Title</label><input type="text" id="regProfession" placeholder="Software Engineer"></div>
+                <div class="form-group"><label>Department</label><input type="text" id="regDepartment" placeholder="Engineering"></div>
+                <div class="form-group"><label>Password</label><input type="password" id="regPassword" placeholder="••••••••"></div>
+                <button type="button" onclick="register()">Create Account</button>
+                <div id="regError" class="error-msg"></div>
+                <div class="switch-link">Already have an account? <a onclick="showLogin()">Sign in</a></div>
+            </div>
+        </div>
+
+        <div id="googleSetupSection" class="card hidden" style="max-width: 480px; margin: 80px auto;">
+            <h2>Complete Your Profile</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Please provide your profession and department to complete your Google account setup.</p>
+            <div class="form-group"><label>Profession / Job Title</label><input type="text" id="googleProfession" placeholder="Software Engineer"></div>
+            <div class="form-group"><label>Department</label><input type="text" id="googleDepartment" placeholder="Engineering"></div>
+            <button type="button" onclick="saveGoogleProfile()">Save and Continue</button>
+            <div id="googleSetupError" class="error-msg"></div>
+        </div>
+
+        <div id="dashboardSection" class="hidden">
+
+            <div id="tabDashboard" class="tab-pane">
                 <div class="stats-grid">
-                    <div class="stat-box">Total Employees<div id="statTotalEmployees" class="stat-number">0</div></div>
-                    <div class="stat-box">Pending Requests<div id="statPending" class="stat-number">0</div></div>
-                    <div class="stat-box">Approved<div id="statApproved" class="stat-number">0</div></div>
-                    <div class="stat-box">Rejected<div id="statRejected" class="stat-number">0</div></div>
+                    <div class="stat-box">
+                        <div class="stat-info">
+                            <span>Total Requests</span>
+                            <div id="statTotal" class="stat-number">0</div>
+                            <div class="stat-sub" id="statTotalEmployeesSub">0 employees</div>
+                        </div>
+                        <div class="stat-icon total">📋</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-info">
+                            <span>Pending Requests</span>
+                            <div id="statPending" class="stat-number">0</div>
+                            <div class="stat-sub" id="pctPendingSub">0%</div>
+                        </div>
+                        <div class="stat-icon pending">⏳</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-info">
+                            <span>Approved</span>
+                            <div id="statApproved" class="stat-number">0</div>
+                            <div class="stat-sub" id="pctApprovedSub">0%</div>
+                        </div>
+                        <div class="stat-icon approved">✓</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-info">
+                            <span>Rejected</span>
+                            <div id="statRejected" class="stat-number">0</div>
+                            <div class="stat-sub" id="pctRejectedSub">0%</div>
+                        </div>
+                        <div class="stat-icon rejected">✕</div>
+                    </div>
                 </div>
 
-                <h3>Pending Leave Requests</h3>
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Employee</th>
-                        <th>Start Date</th>
-                        <th>End Date</th>
-                        <th>Reason</th>
-                        <th>Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody id="adminPendingTable"></tbody>
-                </table>
-            </div>
-        </div>
+                <div class="card">
+                    <h3>Leave Status Distribution Chart</h3>
+                    <div class="chart-bars">
+                        <div class="bar-row">
+                            <span>Pending</span>
+                            <div class="bar-track"><div id="barPending" class="bar-fill" style="width: 0%; background: var(--warning);"></div></div>
+                            <span id="barPendingLabel">0%</span>
+                        </div>
+                        <div class="bar-row">
+                            <span>Approved</span>
+                            <div class="bar-track"><div id="barApproved" class="bar-fill" style="width: 0%; background: var(--success);"></div></div>
+                            <span id="barApprovedLabel">0%</span>
+                        </div>
+                        <div class="bar-row">
+                            <span>Rejected</span>
+                            <div class="bar-track"><div id="barRejected" class="bar-fill" style="width: 0%; background: var(--danger);"></div></div>
+                            <span id="barRejectedLabel">0%</span>
+                        </div>
+                    </div>
+                </div>
 
-        <!-- EMPLOYEE VIEW -->
-        <div id="employeeView" class="hidden">
-            <div class="card">
-                <h2>Submit Leave Request</h2>
-                <div class="form-group">
-                    <label>Start Date</label>
-                    <input type="date" id="startDate">
+                <div class="card">
+                    <div class="section-header">
+                        <h2>All Employee Leave Requests</h2>
+                        <button type="button" id="submitNewLeaveBtn" class="btn-inline" onclick="switchTab('employee', document.getElementById('navEmployee'))">+ Submit New Leave</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Duration</th>
+                                <th>Reason &amp; File</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody id="allLeavesTableBody"></tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>End Date</label>
-                    <input type="date" id="endDate">
-                </div>
-                <div class="form-group">
-                    <label>Reason</label>
-                    <textarea id="leaveReason" rows="3" placeholder="Reason for leave..."></textarea>
-                </div>
-                <button type="button" onclick="submitLeave()">Submit Request</button>
-                <div id="leaveError" style="color: red; margin-top: 10px;"></div>
             </div>
 
-            <div class="card">
-                <h2>My Leave Requests</h2>
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Start Date</th>
-                        <th>End Date</th>
-                        <th>Reason</th>
-                        <th>Status</th>
-                        <th>Admin Comment</th>
-                    </tr>
-                    </thead>
-                    <tbody id="myLeavesTable"></tbody>
-                </table>
+            <div id="tabEmployee" class="tab-pane hidden">
+                <div class="card" style="background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); color: #fff; padding: 24px 32px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="color: #fff; margin-bottom: 4px;">Annual Leave Balance</h3>
+                            <p style="margin: 0; opacity: 0.9; font-size: 0.9rem;">Standard 20 days per year allocation</p>
+                        </div>
+                        <div style="font-size: 1.8rem; font-weight: 700;">
+                            <span id="remainingDays">20</span> / 20 Days Left
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Submit Leave Request</h2>
+                    <div class="form-group">
+                        <label>Leave Type</label>
+                        <select id="leaveType" onchange="toggleMedicalUpload()">
+                            <option value="ANNUAL">Annual Leave (Deducts from 20 days balance)</option>
+                            <option value="MEDICAL">Medical Leave (Exempt / Doctor Approval Required)</option>
+                        </select>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group"><label>Start Date</label><input type="date" id="startDate"></div>
+                        <div class="form-group"><label>End Date</label><input type="date" id="endDate"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Reason</label>
+                        <textarea id="leaveReason" rows="3" placeholder="Provide a brief explanation for your leave..."></textarea>
+                    </div>
+                    <div class="form-group hidden" id="medicalUploadGroup">
+                        <label style="color: var(--danger);">Upload Medical Certificate / Doctor's Note (Image or PDF)</label>
+                        <input type="file" id="medicalCertFile" accept=".pdf,.jpg,.jpeg,.png">
+                        <small style="color: var(--text-muted);">Medical leave does not deduct from your annual allowance.</small>
+                    </div>
+                    <button type="button" onclick="submitLeave()">Submit Leave Request</button>
+                    <div id="leaveError" class="error-msg"></div>
+                </div>
+
+                <div class="card">
+                    <h2>My Leave History</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Duration</th>
+                                <th>Reason / Document</th>
+                                <th>Status</th>
+                                <th>Admin Comment</th>
+                                <th>Action</th>
+                            </tr>
+                            </thead>
+                            <tbody id="myLeavesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
+
+            <div id="tabAdmin" class="tab-pane hidden">
+                <div class="card">
+                    <h2>Pending Leave Review Queue</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Type &amp; Balance</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Duration</th>
+                                <th>Reason / Document</th>
+                                <th>Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody id="adminPendingTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>All Leave Requests (Admin Delete)</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Type</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                            </thead>
+                            <tbody id="adminAllLeavesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Employees Management</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Role</th>
+                                <th>Action</th>
+                            </tr>
+                            </thead>
+                            <tbody id="adminEmployeesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
     </div>
@@ -171,6 +503,26 @@
 
 <script>
     let currentUser = null;
+    let allLeavesCache = [];
+    let myLeavesCache = [];
+    let adminPendingCache = [];
+    let adminEmployeesCache = [];
+    let backendTotalEmployeesCount = null;
+
+    const STATUS_CYCLE = ['ALL', 'PENDING', 'APPROVED', 'REJECTED'];
+    let currentStatusIndex = 0;
+
+    window.onload = function () {
+        checkSession();
+        document.addEventListener('click', function (e) {
+            const popover = document.getElementById('dateRangePopover');
+            const dateBtn = document.getElementById('dateCircleBtn');
+            if (!popover || popover.classList.contains('hidden')) return;
+            if (!popover.contains(e.target) && !dateBtn.contains(e.target)) {
+                popover.classList.add('hidden');
+            }
+        });
+    };
 
     function showRegister() {
         document.getElementById('loginFormContainer').classList.add('hidden');
@@ -184,15 +536,79 @@
         document.getElementById('regError').innerText = '';
     }
 
+    function toggleMedicalUpload() {
+        const leaveType = document.getElementById('leaveType').value;
+        const uploadGroup = document.getElementById('medicalUploadGroup');
+        uploadGroup.classList.toggle('hidden', leaveType !== 'MEDICAL');
+    }
+
+    function switchTab(tabName, element) {
+        if (tabName === 'employee' && currentUser?.role === 'ADMIN') {
+            tabName = 'dashboard';
+            element = document.getElementById('navDashboard');
+        }
+
+        document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+        if (tabName === 'dashboard') {
+            document.getElementById('tabDashboard').classList.remove('hidden');
+            loadGlobalDashboardData();
+        } else if (tabName === 'employee') {
+            document.getElementById('tabEmployee').classList.remove('hidden');
+            loadMyLeaves();
+        } else if (tabName === 'admin') {
+            document.getElementById('tabAdmin').classList.remove('hidden');
+            loadAdminReviewData();
+        }
+
+        if (element) element.classList.add('active');
+    }
+
+    async function checkSession() {
+        try {
+            const res = await fetch('/api/auth/me', { credentials: 'include' });
+            if (res.ok) {
+                currentUser = await res.json();
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.get('setup') === 'true') {
+                    document.getElementById('authSection').classList.add('hidden');
+                    document.getElementById('googleSetupSection').classList.remove('hidden');
+                } else {
+                    setupSession();
+                }
+            }
+        } catch (e) { console.error("Not logged in"); }
+    }
+
+    async function saveGoogleProfile() {
+        const profession = document.getElementById('googleProfession').value.trim();
+        const department = document.getElementById('googleDepartment').value.trim();
+        if (!profession || !department) {
+            document.getElementById('googleSetupError').innerText = 'Please fill in both fields';
+            return;
+        }
+        try {
+            const res = await fetch('/api/auth/complete-profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ profession, department })
+            });
+            if (!res.ok) throw new Error('Failed to update profile');
+            window.history.replaceState({}, document.title, window.location.pathname);
+            document.getElementById('googleSetupSection').classList.add('hidden');
+            setupSession();
+        } catch (err) { document.getElementById('googleSetupError').innerText = err.message; }
+    }
+
     async function login() {
         const email = document.getElementById('loginEmail').value.trim();
         const password = document.getElementById('loginPassword').value;
-
         if (!email || !password) {
             document.getElementById('loginError').innerText = 'Please fill in all fields';
             return;
         }
-
         try {
             const res = await fetch('/api/auth/login', {
                 method: 'POST',
@@ -200,80 +616,627 @@
                 credentials: 'include',
                 body: JSON.stringify({ email, password })
             });
-
             if (!res.ok) {
                 const errData = await res.json().catch(() => ({}));
                 throw new Error(errData.message || 'Invalid email or password');
             }
-
-            const data = await res.json();
-            currentUser = data;
+            currentUser = await res.json();
             setupSession();
-        } catch (err) {
-            document.getElementById('loginError').innerText = err.message;
-        }
+        } catch (err) { document.getElementById('loginError').innerText = err.message; }
     }
 
     async function register() {
         const firstName = document.getElementById('regFirstName').value.trim();
         const lastName = document.getElementById('regLastName').value.trim();
         const email = document.getElementById('regEmail').value.trim();
+        const profession = document.getElementById('regProfession').value.trim();
+        const department = document.getElementById('regDepartment').value.trim();
         const password = document.getElementById('regPassword').value;
 
         if (!firstName || !lastName || !email || !password) {
-            document.getElementById('regError').innerText = 'All fields are required';
+            document.getElementById('regError').innerText = 'All required fields must be filled';
             return;
         }
-
         try {
             const res = await fetch('/api/auth/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ firstName, lastName, email, password })
+                body: JSON.stringify({ firstName, lastName, email, password, profession, department })
             });
-
             if (!res.ok) {
                 const errData = await res.json().catch(() => ({}));
-                throw new Error(errData.message || 'Registration failed. Email might already be in use.');
+                throw new Error(errData.message || 'Registration failed');
             }
-
-            alert('Registration successful! You can now log in.');
+            alert('Registration successful! Please sign in.');
             showLogin();
-        } catch (err) {
-            document.getElementById('regError').innerText = err.message;
-        }
+        } catch (err) { document.getElementById('regError').innerText = err.message; }
     }
 
-    function setupSession() {
+    async function setupSession() {
         document.getElementById('authSection').classList.add('hidden');
-        document.getElementById('topBar').classList.remove('hidden');
+        document.getElementById('googleSetupSection').classList.add('hidden');
+        document.getElementById('sidebarNav').classList.remove('hidden');
+        document.getElementById('topHeaderBar').classList.remove('hidden');
         document.getElementById('dashboardSection').classList.remove('hidden');
 
-        document.getElementById('userNameLabel').innerText = (currentUser.firstName || '') + ' ' + (currentUser.lastName || '') || currentUser.email;
-        document.getElementById('userEmailLabel').innerText = currentUser.email;
+        const fullName = `${currentUser.firstName || ''} ${currentUser.lastName || ''}`.trim() || currentUser.email;
+        document.getElementById('userNameLabel').innerText = fullName;
         document.getElementById('userRoleLabel').innerText = currentUser.role;
+        document.getElementById('userAvatarInitials').innerText =
+            (currentUser.firstName?.[0] || 'U') + (currentUser.lastName?.[0] || 'N');
 
-        if (currentUser.role === 'ADMIN') {
-            document.getElementById('adminView').classList.remove('hidden');
-            loadAdminData();
+        const isAdmin = currentUser.role === 'ADMIN';
+        const navEmployee = document.getElementById('navEmployee');
+        const submitNewLeaveBtn = document.getElementById('submitNewLeaveBtn');
+        const profileMenu = document.getElementById('userProfileMenu');
+
+        document.getElementById('navAdmin').classList.toggle('hidden', !isAdmin);
+        navEmployee.classList.toggle('hidden', isAdmin);
+        submitNewLeaveBtn.classList.toggle('hidden', isAdmin);
+
+        if (isAdmin) {
+            profileMenu.removeAttribute('onclick');
+            profileMenu.style.cursor = 'default';
         } else {
-            document.getElementById('employeeView').classList.remove('hidden');
-            loadMyLeaves();
+            profileMenu.setAttribute('onclick', "switchTab('employee', document.getElementById('navEmployee'))");
+            profileMenu.style.cursor = 'pointer';
+        }
+
+        switchTab('dashboard', document.getElementById('navDashboard'));
+    }
+
+    async function logout() {
+        try {
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+        } catch (e) {
+            try {
+                await fetch('/logout', { method: 'POST', credentials: 'include' });
+            } catch (err) {}
+        }
+
+        currentUser = null;
+        allLeavesCache = [];
+        myLeavesCache = [];
+        adminPendingCache = [];
+        adminEmployeesCache = [];
+        backendTotalEmployeesCount = null;
+        resetFilters(false);
+
+        document.getElementById('navEmployee')?.classList.remove('hidden');
+        document.getElementById('submitNewLeaveBtn')?.classList.remove('hidden');
+
+        const profileMenu = document.getElementById('userProfileMenu');
+        if (profileMenu) {
+            profileMenu.setAttribute('onclick', "switchTab('employee', document.getElementById('navEmployee'))");
+            profileMenu.style.cursor = 'pointer';
+        }
+
+        document.getElementById('sidebarNav')?.classList.add('hidden');
+        document.getElementById('topHeaderBar')?.classList.add('hidden');
+        document.getElementById('dashboardSection')?.classList.add('hidden');
+        document.getElementById('authSection')?.classList.remove('hidden');
+        showLogin();
+    }
+
+    function formatDate(dateStr) {
+        if (!dateStr) return '';
+        const parts = String(dateStr).split('-');
+        if (parts.length !== 3) return dateStr;
+        return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function getEmployeeDisplayName(item) {
+        const fullName = `${item.firstName || ''} ${item.lastName || ''}`.trim();
+        if (fullName) return fullName;
+        return item.email || item.userEmail || 'Employee';
+    }
+
+    function extractTotalEmployeesFromStats(statsObj) {
+        if (!statsObj || typeof statsObj !== 'object') return null;
+        const candidates = [
+            statsObj.totalEmployees,
+            statsObj.totalUsers,
+            statsObj.employeeCount,
+            statsObj.userCount,
+            statsObj.employeesCount,
+            statsObj.usersCount
+        ];
+        for (const val of candidates) {
+            if (typeof val === 'number' && !Number.isNaN(val)) {
+                return val;
+            }
+        }
+        return null;
+    }
+
+    function getTotalEmployeesCount(leaves, statsObj) {
+        const fromStats = extractTotalEmployeesFromStats(statsObj);
+        if (typeof fromStats === 'number') {
+            backendTotalEmployeesCount = fromStats;
+            return backendTotalEmployeesCount;
+        }
+        if (typeof backendTotalEmployeesCount === 'number') {
+            return backendTotalEmployeesCount;
+        }
+        if (Array.isArray(adminEmployeesCache) && adminEmployeesCache.length > 0) {
+            return adminEmployeesCache.length;
+        }
+
+        const list = Array.isArray(leaves) ? leaves : [];
+        const uniqueUsers = new Set(
+            list
+                .map(l => l.userId ?? l.employeeId ?? l.email ?? l.userEmail)
+                .filter(v => v !== undefined && v !== null && String(v).trim() !== '')
+                .map(v => String(v).trim().toLowerCase())
+        );
+        return uniqueUsers.size;
+    }
+
+    function updateChartsFromLeaves(leaves, statsObj) {
+        const list = Array.isArray(leaves) ? leaves : [];
+        const totalFromList = list.length;
+        const pendingFromList = list.filter(l => (l.status || '').toUpperCase() === 'PENDING').length;
+        const approvedFromList = list.filter(l => (l.status || '').toUpperCase() === 'APPROVED').length;
+        const rejectedFromList = list.filter(l => (l.status || '').toUpperCase() === 'REJECTED').length;
+
+        const pending = totalFromList > 0 ? pendingFromList : (statsObj?.pendingRequests ?? 0);
+        const approved = totalFromList > 0 ? approvedFromList : (statsObj?.approvedRequests ?? 0);
+        const rejected = totalFromList > 0 ? rejectedFromList : (statsObj?.rejectedRequests ?? 0);
+        const total = totalFromList > 0 ? totalFromList : (pending + approved + rejected);
+
+        const pct = (n) => total > 0 ? Math.round((n / total) * 100) : 0;
+        const pPct = pct(pending);
+        const aPct = pct(approved);
+        const rPct = pct(rejected);
+
+        document.getElementById('statTotal').innerText = total;
+        document.getElementById('statPending').innerText = pending;
+        document.getElementById('statApproved').innerText = approved;
+        document.getElementById('statRejected').innerText = rejected;
+
+        const employeeCount = getTotalEmployeesCount(list, statsObj);
+        document.getElementById('statTotalEmployeesSub').innerText = `${employeeCount} employees`;
+
+        document.getElementById('pctPendingSub').innerText = `${pPct}%`;
+        document.getElementById('pctApprovedSub').innerText = `${aPct}%`;
+        document.getElementById('pctRejectedSub').innerText = `${rPct}%`;
+
+        document.getElementById('barPending').style.width = `${pPct}%`;
+        document.getElementById('barApproved').style.width = `${aPct}%`;
+        document.getElementById('barRejected').style.width = `${rPct}%`;
+
+        document.getElementById('barPendingLabel').innerText = `${pPct}%`;
+        document.getElementById('barApprovedLabel').innerText = `${aPct}%`;
+        document.getElementById('barRejectedLabel').innerText = `${rPct}%`;
+    }
+
+    function getSearchQuery() {
+        return (document.getElementById('globalSearchInput')?.value || '').trim().toLowerCase();
+    }
+
+    function getStatusFilter() {
+        return STATUS_CYCLE[currentStatusIndex] || 'ALL';
+    }
+
+    function getDateFromFilter() {
+        return document.getElementById('dateFromInput')?.value || '';
+    }
+
+    function getDateToFilter() {
+        return document.getElementById('dateToInput')?.value || '';
+    }
+
+    function updateCircleButtonsUI() {
+        const status = getStatusFilter();
+        const statusBtn = document.getElementById('statusCircleBtn');
+        const dateBtn = document.getElementById('dateCircleBtn');
+        const badge = document.getElementById('activeFilterBadge');
+
+        if (statusBtn) {
+            statusBtn.classList.remove('active-pending', 'active-approved', 'active-rejected');
+            if (status === 'PENDING') {
+                statusBtn.textContent = 'P';
+                statusBtn.classList.add('active-pending');
+            } else if (status === 'APPROVED') {
+                statusBtn.textContent = 'A';
+                statusBtn.classList.add('active-approved');
+            } else if (status === 'REJECTED') {
+                statusBtn.textContent = 'R';
+                statusBtn.classList.add('active-rejected');
+            } else {
+                statusBtn.textContent = 'All';
+            }
+            statusBtn.title = `Status filter: ${status} (click to cycle All / Pending / Approved / Rejected)`;
+        }
+
+        const fromDate = getDateFromFilter();
+        const toDate = getDateToFilter();
+        const hasDateRange = Boolean(fromDate || toDate);
+        if (dateBtn) {
+            dateBtn.classList.toggle('active-date', hasDateRange);
+        }
+
+        const pills = [];
+        if (status !== 'ALL') pills.push(status);
+        if (fromDate || toDate) {
+            const fromLabel = fromDate ? formatDate(fromDate) : '...';
+            const toLabel = toDate ? formatDate(toDate) : '...';
+            pills.push(`${fromLabel} → ${toLabel}`);
+        }
+
+        if (badge) {
+            if (pills.length > 0) {
+                badge.textContent = pills.join(' • ');
+                badge.classList.remove('hidden');
+            } else {
+                badge.textContent = '';
+                badge.classList.add('hidden');
+            }
         }
     }
 
-    function logout() {
-        currentUser = null;
-        location.reload();
+    function cycleStatusFilter() {
+        currentStatusIndex = (currentStatusIndex + 1) % STATUS_CYCLE.length;
+        filterTableRecords();
     }
 
-    // Date formatting helper: converts YYYY-MM-DD to DD.MM.YYYY format
-    function formatDate(dateStr) {
-        if (!dateStr) return '';
-        const parts = dateStr.split('-');
-        if (parts.length !== 3) return dateStr;
-        return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    function toggleDateRangePopover(event) {
+        if (event) event.stopPropagation();
+        const popover = document.getElementById('dateRangePopover');
+        if (!popover) return;
+        popover.classList.toggle('hidden');
+    }
+
+    function closeDateRangePopover() {
+        const popover = document.getElementById('dateRangePopover');
+        if (popover) popover.classList.add('hidden');
+    }
+
+    function clearDateRange() {
+        const fromInput = document.getElementById('dateFromInput');
+        const toInput = document.getElementById('dateToInput');
+        if (fromInput) fromInput.value = '';
+        if (toInput) toInput.value = '';
+        filterTableRecords();
+    }
+
+    function toggleClearSearchButton() {
+        const btn = document.getElementById('clearSearchBtn');
+        if (btn) {
+            btn.classList.toggle('hidden', getSearchQuery().length === 0);
+        }
+
+        const resetBtn = document.getElementById('resetFiltersBtn');
+        if (resetBtn) {
+            const hasActiveFilter =
+                getSearchQuery().length > 0 ||
+                getStatusFilter() !== 'ALL' ||
+                Boolean(getDateFromFilter() || getDateToFilter());
+            resetBtn.classList.toggle('hidden', !hasActiveFilter);
+        }
+    }
+
+    function clearSearch() {
+        const input = document.getElementById('globalSearchInput');
+        if (input) input.value = '';
+        filterTableRecords();
+    }
+
+    function resetFilters(shouldFilter = true) {
+        currentStatusIndex = 0;
+        const searchInput = document.getElementById('globalSearchInput');
+        const fromInput = document.getElementById('dateFromInput');
+        const toInput = document.getElementById('dateToInput');
+        const popover = document.getElementById('dateRangePopover');
+
+        if (searchInput) searchInput.value = '';
+        if (fromInput) fromInput.value = '';
+        if (toInput) toInput.value = '';
+        if (popover) popover.classList.add('hidden');
+
+        if (shouldFilter) {
+            filterTableRecords();
+        } else {
+            updateCircleButtonsUI();
+            toggleClearSearchButton();
+        }
+    }
+
+    function matchesDateRange(item, fromDate, toDate) {
+        if (!fromDate && !toDate) return true;
+
+        const leaveStart = item.startDate || '';
+        const leaveEnd = item.endDate || leaveStart;
+        if (!leaveStart && !leaveEnd) return false;
+
+        const rangeStart = fromDate || '0000-01-01';
+        const rangeEnd = toDate || '9999-12-31';
+
+        if (fromDate && toDate && fromDate > toDate) {
+            return leaveStart <= fromDate && leaveEnd >= toDate;
+        }
+
+        return leaveStart <= rangeEnd && leaveEnd >= rangeStart;
+    }
+
+    function matchesSearch(item, query, statusFilter, fromDate, toDate) {
+        if (statusFilter && statusFilter !== 'ALL') {
+            const itemStatus = (item.status || 'PENDING').toUpperCase();
+            if (itemStatus !== statusFilter) return false;
+        }
+
+        if (!matchesDateRange(item, fromDate, toDate)) {
+            return false;
+        }
+
+        if (!query) return true;
+
+        const empName = getEmployeeDisplayName(item).toLowerCase();
+        const email = (item.email || item.userEmail || '').toLowerCase();
+        const userId = String(item.userId || '').toLowerCase();
+        const leaveType = (item.leaveType || '').toLowerCase();
+        const reason = (item.reason || '').toLowerCase();
+        const status = (item.status || '').toLowerCase();
+        const comment = (item.adminComment || '').toLowerCase();
+        const startDate = formatDate(item.startDate).toLowerCase();
+        const endDate = formatDate(item.endDate).toLowerCase();
+        const days = `${item.workingDaysCount || 1} days`.toLowerCase();
+
+        return [
+            empName, email, userId, leaveType, reason,
+            status, comment, startDate, endDate, days
+        ].some(field => field.includes(query));
+    }
+
+    function matchesEmployeeSearch(emp, query) {
+        if (!query) return true;
+        const name = `${emp.firstName || ''} ${emp.lastName || ''}`.toLowerCase();
+        const email = (emp.email || '').toLowerCase();
+        const dept = (emp.department || '').toLowerCase();
+        const role = (emp.role || '').toLowerCase();
+        return [name, email, dept, role].some(f => f.includes(query));
+    }
+
+    function hasAnyActiveFilter() {
+        return (
+            getSearchQuery().length > 0 ||
+            getStatusFilter() !== 'ALL' ||
+            Boolean(getDateFromFilter() || getDateToFilter())
+        );
+    }
+
+    function renderAllLeaves(leaves) {
+        const tbody = document.getElementById('allLeavesTableBody');
+        tbody.innerHTML = '';
+        if (!Array.isArray(leaves) || leaves.length === 0) {
+            const msg = hasAnyActiveFilter()
+                ? 'No matching employee leave requests found.'
+                : 'No leave requests found.';
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">${msg}</td></tr>`;
+            return;
+        }
+        leaves.forEach(l => {
+            const tr = document.createElement('tr');
+            const empName = getEmployeeDisplayName(l);
+            const empEmail = l.email || l.userEmail || '';
+            const typeBadge = l.leaveType === 'MEDICAL'
+                ? '<span class="badge badge-medical">Medical</span>'
+                : '<span class="badge" style="background:#e2e8f0; color:#334155;">Annual</span>';
+            const docLink = l.medicalCertificateUrl
+                ? `<br><small>📎 <a href="/api/leaves/files/${encodeURIComponent(l.medicalCertificateUrl)}" target="_blank" style="color:var(--primary); font-weight:600;">View File</a></small>`
+                : '';
+            const statusVal = (l.status || 'PENDING').toUpperCase();
+            tr.innerHTML = `
+                <td><strong>${empName}</strong>${empEmail && empEmail !== empName ? `<br><small style="color:var(--text-muted);">${empEmail}</small>` : ''}</td>
+                <td>${typeBadge}</td>
+                <td>${formatDate(l.startDate)}</td>
+                <td>${formatDate(l.endDate)}</td>
+                <td><strong>${l.workingDaysCount || 1}</strong> days</td>
+                <td>${l.reason || ''}${docLink}</td>
+                <td><span class="badge badge-${statusVal.toLowerCase()}">${statusVal}</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderMyLeaves(leaves) {
+        const tbody = document.getElementById('myLeavesTable');
+        tbody.innerHTML = '';
+        if (!Array.isArray(leaves) || leaves.length === 0) {
+            const msg = hasAnyActiveFilter()
+                ? 'No matching requests in your leave history.'
+                : 'No leave requests found.';
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">${msg}</td></tr>`;
+            return;
+        }
+        leaves.forEach(l => {
+            const tr = document.createElement('tr');
+            const typeBadge = l.leaveType === 'MEDICAL'
+                ? '<span class="badge badge-medical">Medical</span>'
+                : '<span class="badge" style="background:#e2e8f0; color:#334155;">Annual</span>';
+            const docLink = l.medicalCertificateUrl
+                ? `<br><small>📎 <a href="/api/leaves/files/${encodeURIComponent(l.medicalCertificateUrl)}" target="_blank" style="color:var(--primary); font-weight:600;">View File</a></small>`
+                : '';
+            const statusVal = (l.status || 'PENDING').toUpperCase();
+            const canDelete = statusVal === 'PENDING' || statusVal === 'REJECTED';
+            const actionCell = canDelete
+                ? `<button type="button" class="btn-danger" onclick="deleteMyLeave('${l.id}')">Delete</button>`
+                : '<span style="color:var(--text-muted); font-size:0.8rem;">Locked</span>';
+
+            tr.innerHTML = `
+                <td>${typeBadge}</td>
+                <td>${formatDate(l.startDate)}</td>
+                <td>${formatDate(l.endDate)}</td>
+                <td><strong>${l.workingDaysCount || 1}</strong> days</td>
+                <td>${l.reason || ''}${docLink}</td>
+                <td><span class="badge badge-${statusVal.toLowerCase()}">${statusVal}</span></td>
+                <td>${l.adminComment || '-'}</td>
+                <td>${actionCell}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderAdminPending(pending) {
+        const tbody = document.getElementById('adminPendingTable');
+        tbody.innerHTML = '';
+        if (!Array.isArray(pending) || pending.length === 0) {
+            const msg = hasAnyActiveFilter()
+                ? 'No matching pending leave requests.'
+                : 'No pending leave requests.';
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">${msg}</td></tr>`;
+            return;
+        }
+        pending.forEach(l => {
+            const tr = document.createElement('tr');
+            const typeBadge = l.leaveType === 'MEDICAL'
+                ? '<span class="badge badge-medical">Medical (Exempt)</span>'
+                : '<span class="badge" style="background:#e2e8f0; color:#334155;">Annual</span>';
+            const balanceInfo = l.leaveType === 'MEDICAL'
+                ? '<br><small style="color:var(--text-muted);">Medical Leave</small>'
+                : `<br><small style="color:var(--primary); font-weight:600;">Left: ${l.remainingAnnualLeaveDays} / 20 days</small>`;
+            const docLink = l.medicalCertificateUrl
+                ? `<br><small>📎 <a href="/api/leaves/files/${encodeURIComponent(l.medicalCertificateUrl)}" target="_blank" style="color:var(--primary); font-weight:600;">View File</a></small>`
+                : '';
+
+            tr.innerHTML = `
+                <td><strong>${getEmployeeDisplayName(l)}</strong><br><small style="color:#64748b;">${l.email || ''}</small></td>
+                <td>${typeBadge}${balanceInfo}</td>
+                <td>${formatDate(l.startDate)}</td>
+                <td>${formatDate(l.endDate)}</td>
+                <td><strong>${l.workingDaysCount}</strong> days</td>
+                <td>${l.reason || ''}${docLink}</td>
+                <td>
+                    <div class="action-btns">
+                        <button type="button" class="btn-success" onclick="reviewLeave('${l.id}', 'approve')">Approve</button>
+                        <button type="button" class="btn-danger" onclick="reviewLeave('${l.id}', 'reject')">Reject</button>
+                        <button type="button" class="btn-danger" onclick="deleteLeaveAsAdmin('${l.id}')">Delete</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderAdminAllLeaves(leaves) {
+        const tbody = document.getElementById('adminAllLeavesTable');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        if (!Array.isArray(leaves) || leaves.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No leave requests found.</td></tr>`;
+            return;
+        }
+        leaves.forEach(l => {
+            const tr = document.createElement('tr');
+            const statusVal = (l.status || 'PENDING').toUpperCase();
+            tr.innerHTML = `
+                <td><strong>${getEmployeeDisplayName(l)}</strong></td>
+                <td>${l.leaveType || 'ANNUAL'}</td>
+                <td>${formatDate(l.startDate)}</td>
+                <td>${formatDate(l.endDate)}</td>
+                <td><strong>${l.workingDaysCount || 1}</strong> days</td>
+                <td><span class="badge badge-${statusVal.toLowerCase()}">${statusVal}</span></td>
+                <td><button type="button" class="btn-danger" onclick="deleteLeaveAsAdmin('${l.id}')">Delete</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderAdminEmployees(employees) {
+        const tbody = document.getElementById('adminEmployeesTable');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        if (!Array.isArray(employees) || employees.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No employees found.</td></tr>`;
+            return;
+        }
+        employees.forEach(emp => {
+            const tr = document.createElement('tr');
+            const name = `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.email;
+            const isSelf = currentUser && emp.email && currentUser.email.toLowerCase() === emp.email.toLowerCase();
+            const actionHtml = isSelf
+                ? '<span style="color:var(--text-muted); font-size:0.8rem;">Current User</span>'
+                : `<button type="button" class="btn-danger" onclick="deleteEmployee('${emp.id}')">Delete</button>`;
+
+            tr.innerHTML = `
+                <td><strong>${name}</strong></td>
+                <td>${emp.email || ''}</td>
+                <td>${emp.department || '-'}</td>
+                <td>${emp.role || 'EMPLOYEE'}</td>
+                <td>${actionHtml}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function filterTableRecords() {
+        updateCircleButtonsUI();
+        toggleClearSearchButton();
+
+        const query = getSearchQuery();
+        const statusFilter = getStatusFilter();
+        const fromDate = getDateFromFilter();
+        const toDate = getDateToFilter();
+
+        renderAllLeaves(allLeavesCache.filter(item => matchesSearch(item, query, statusFilter, fromDate, toDate)));
+        renderMyLeaves(myLeavesCache.filter(item => matchesSearch(item, query, statusFilter, fromDate, toDate)));
+        renderAdminPending(adminPendingCache.filter(item => matchesSearch(item, query, statusFilter, fromDate, toDate)));
+        renderAdminAllLeaves(allLeavesCache.filter(item => matchesSearch(item, query, statusFilter, fromDate, toDate)));
+        renderAdminEmployees(adminEmployeesCache.filter(emp => matchesEmployeeSearch(emp, query)));
+    }
+
+    async function loadGlobalDashboardData() {
+        try {
+            let statsObj = null;
+            if (currentUser && currentUser.role === 'ADMIN') {
+                const [statsRes, usersRes] = await Promise.all([
+                    fetch('/api/admin/stats', { credentials: 'include' }),
+                    fetch('/api/admin/users', { credentials: 'include' })
+                ]);
+                if (statsRes.ok) {
+                    statsObj = await statsRes.json().catch(() => null);
+                    const fromStats = extractTotalEmployeesFromStats(statsObj);
+                    if (typeof fromStats === 'number') {
+                        backendTotalEmployeesCount = fromStats;
+                    }
+                }
+                if (usersRes.ok) {
+                    const usersData = await usersRes.json().catch(() => null);
+                    if (Array.isArray(usersData)) {
+                        adminEmployeesCache = usersData;
+                    }
+                }
+            } else if (currentUser) {
+                const countRes = await fetch('/api/leaves/employees-count', { credentials: 'include' });
+                if (countRes.ok) {
+                    const countData = await countRes.json().catch(() => null);
+                    const fromCount = extractTotalEmployeesFromStats(countData);
+                    if (typeof fromCount === 'number') {
+                        backendTotalEmployeesCount = fromCount;
+                    }
+                }
+            }
+
+            let leaves = [];
+            const feedRes = await fetch('/api/leaves/feed', { credentials: 'include' });
+            if (feedRes.ok) {
+                const data = await feedRes.json().catch(() => null);
+                if (Array.isArray(data)) leaves = data;
+            } else {
+                const myRes = await fetch('/api/leaves/my', { credentials: 'include' });
+                if (myRes.ok) {
+                    const myData = await myRes.json().catch(() => null);
+                    if (Array.isArray(myData)) leaves = myData;
+                }
+            }
+
+            allLeavesCache = leaves;
+            updateChartsFromLeaves(leaves, statsObj);
+            filterTableRecords();
+        } catch (e) {
+            console.error(e);
+        }
     }
 
     async function loadMyLeaves() {
@@ -281,109 +1244,123 @@
             const res = await fetch('/api/leaves/my', { credentials: 'include' });
             if (!res.ok) return;
             const leaves = await res.json();
-            const tbody = document.getElementById('myLeavesTable');
-            tbody.innerHTML = '';
+            myLeavesCache = Array.isArray(leaves) ? leaves : [];
+            if (currentUser && currentUser.remainingAnnualLeaveDays !== undefined) {
+                document.getElementById('remainingDays').innerText = currentUser.remainingAnnualLeaveDays;
+            }
+            filterTableRecords();
+        } catch (e) { console.error(e); }
+    }
 
-            if (!Array.isArray(leaves)) return;
-
-            leaves.forEach(l => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                <td>${formatDate(l.startDate)}</td>
-                <td>${formatDate(l.endDate)}</td>
-                <td>${l.reason}</td>
-                <td><span class="badge badge-${l.status.toLowerCase()}">${l.status}</span></td>
-                <td>${l.adminComment || '-'}</td>
-            `;
-                tbody.appendChild(tr);
-            });
-        } catch (e) {
-            console.error(e);
+    async function deleteMyLeave(id) {
+        if (!confirm('Delete this leave request?')) return;
+        const res = await fetch(`/api/leaves/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            credentials: 'include'
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            alert(data.message || 'Cannot delete leave request');
+            return;
         }
+        await loadMyLeaves();
+        await loadGlobalDashboardData();
     }
 
     async function submitLeave() {
+        const leaveType = document.getElementById('leaveType').value;
         const startDate = document.getElementById('startDate').value;
         const endDate = document.getElementById('endDate').value;
         const reason = document.getElementById('leaveReason').value;
-
+        const medicalCertFile = document.getElementById('medicalCertFile').files[0];
         document.getElementById('leaveError').innerText = '';
 
         try {
-            const res = await fetch('/api/leaves', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ startDate, endDate, reason })
-            });
+            const formData = new FormData();
+            formData.append('leaveType', leaveType);
+            formData.append('startDate', startDate);
+            formData.append('endDate', endDate);
+            formData.append('reason', reason);
+            if (medicalCertFile) formData.append('file', medicalCertFile);
 
+            const res = await fetch('/api/leaves', { method: 'POST', credentials: 'include', body: formData });
             if (!res.ok) {
-                const errData = await res.json().catch(() => ({ message: 'Error submitting leave request' }));
+                const errData = await res.json().catch(() => ({}));
                 throw new Error(errData.message || 'Error submitting leave request');
             }
-
-            await res.json().catch(() => ({}));
-
             alert('Leave request submitted successfully!');
             document.getElementById('startDate').value = '';
             document.getElementById('endDate').value = '';
             document.getElementById('leaveReason').value = '';
-            loadMyLeaves();
-        } catch (err) {
-            document.getElementById('leaveError').innerText = err.message;
-        }
+            document.getElementById('leaveType').value = 'ANNUAL';
+            document.getElementById('medicalCertFile').value = '';
+            toggleMedicalUpload();
+            await loadMyLeaves();
+            await loadGlobalDashboardData();
+        } catch (err) { document.getElementById('leaveError').innerText = err.message; }
     }
 
-    async function loadAdminData() {
+    async function loadAdminReviewData() {
         try {
-            const statsRes = await fetch('/api/admin/stats', { credentials: 'include' });
-            const stats = await statsRes.json();
-            document.getElementById('statTotalEmployees').innerText = stats.totalEmployees;
-            document.getElementById('statPending').innerText = stats.pendingRequests;
-            document.getElementById('statApproved').innerText = stats.approvedRequests;
-            document.getElementById('statRejected').innerText = stats.rejectedRequests;
+            const [pendingRes, allRes, usersRes] = await Promise.all([
+                fetch('/api/admin/leaves/pending', { credentials: 'include' }),
+                fetch('/api/leaves/feed', { credentials: 'include' }),
+                fetch('/api/admin/users', { credentials: 'include' })
+            ]);
 
-            const pendingRes = await fetch('/api/admin/leaves/pending', { credentials: 'include' });
-            if (!pendingRes.ok) return;
-            const pending = await pendingRes.json();
-            const tbody = document.getElementById('adminPendingTable');
-            tbody.innerHTML = '';
+            if (pendingRes.ok) {
+                const pending = await pendingRes.json();
+                adminPendingCache = Array.isArray(pending) ? pending : [];
+            }
+            if (allRes.ok) {
+                const allData = await allRes.json();
+                if (Array.isArray(allData)) allLeavesCache = allData;
+            }
+            if (usersRes.ok) {
+                const usersData = await usersRes.json();
+                adminEmployeesCache = Array.isArray(usersData) ? usersData : [];
+            }
 
-            if (!Array.isArray(pending)) return;
-
-            pending.forEach(l => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-        <td>
-            <strong>${l.firstName || 'Unknown'} ${l.lastName || ''}</strong><br>
-            <small style="color: #666;">${l.email || 'N/A'}</small>
-        </td>
-        <td>${formatDate(l.startDate)}</td>
-        <td>${formatDate(l.endDate)}</td>
-        <td>${l.reason}</td>
-        <td>
-            <button type="button" class="btn-success" onclick="reviewLeave('${l.id}', 'approve')">Approve</button>
-            <button type="button" class="btn-danger" onclick="reviewLeave('${l.id}', 'reject')">Reject</button>
-        </td>
-    `;
-                tbody.appendChild(tr);
-            });
-        } catch (e) {
-            console.error(e);
-        }
+            filterTableRecords();
+        } catch (e) { console.error(e); }
     }
 
     async function reviewLeave(id, action) {
         let comment = '';
-        if (action === 'reject') {
-            comment = prompt('Reason for rejection (optional):') || '';
-        }
-
+        if (action === 'reject') comment = prompt('Reason for rejection (optional):') || '';
         const url = `/api/admin/leaves/${id}/${action}${comment ? '?comment=' + encodeURIComponent(comment) : ''}`;
         const res = await fetch(url, { method: 'PATCH', credentials: 'include' });
         if (res.ok) {
-            loadAdminData();
+            await loadAdminReviewData();
+            await loadGlobalDashboardData();
         }
+    }
+
+    async function deleteLeaveAsAdmin(id) {
+        if (!confirm('Permanently delete this leave request?')) return;
+        const res = await fetch(`/api/admin/leaves/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            credentials: 'include'
+        });
+        if (res.ok) {
+            await loadAdminReviewData();
+            await loadGlobalDashboardData();
+        }
+    }
+
+    async function deleteEmployee(id) {
+        if (!confirm('Delete this employee and all of their leave requests?')) return;
+        const res = await fetch(`/api/admin/employees/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            credentials: 'include'
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            alert(data.message || 'Failed to delete employee');
+            return;
+        }
+        await loadAdminReviewData();
+        await loadGlobalDashboardData();
     }
 </script>
 </body>
