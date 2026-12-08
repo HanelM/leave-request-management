@@ -5,8 +5,10 @@ import com.leavemanagement.dto.LeaveFeedResponseDto;
 import com.leavemanagement.dto.LeaveRequestDto;
 import com.leavemanagement.dto.PendingLeaveResponseDto;
 import com.leavemanagement.enums.UserRole;
+import com.leavemanagement.model.CompanyHoliday;
 import com.leavemanagement.model.LeaveRequest;
 import com.leavemanagement.model.User;
+import com.leavemanagement.repository.CompanyHolidayRepository;
 import com.leavemanagement.repository.LeaveRepository;
 import com.leavemanagement.repository.UserRepository;
 import org.springframework.security.core.Authentication;
@@ -19,16 +21,22 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 public class LeaveService {
 
     private final LeaveRepository leaveRepository;
     private final UserRepository userRepository;
+    private final CompanyHolidayRepository companyHolidayRepository;
 
-    public LeaveService(LeaveRepository leaveRepository, UserRepository userRepository) {
+    public LeaveService(
+            LeaveRepository leaveRepository,
+            UserRepository userRepository,
+            CompanyHolidayRepository companyHolidayRepository) {
         this.leaveRepository = leaveRepository;
         this.userRepository = userRepository;
+        this.companyHolidayRepository = companyHolidayRepository;
     }
 
     private User resolveUser(Authentication authentication) {
@@ -87,6 +95,13 @@ public class LeaveService {
         return businessDays;
     }
 
+    private List<LocalDate> getCompanyHolidayDates() {
+        return companyHolidayRepository.findAll().stream()
+                .map(CompanyHoliday::getHolidayDate)
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
     public LeaveRequest applyLeave(Authentication authentication, LeaveRequestDto dto) {
         User user = resolveUser(authentication);
 
@@ -100,9 +115,10 @@ public class LeaveService {
             throw new IllegalArgumentException("Start date cannot be after end date");
         }
 
-        long requestedDays = calculateWorkingDays(dto.getStartDate(), dto.getEndDate(), List.of());
+        List<LocalDate> holidayDates = getCompanyHolidayDates();
+        long requestedDays = calculateWorkingDays(dto.getStartDate(), dto.getEndDate(), holidayDates);
         if (requestedDays == 0) {
-            throw new IllegalArgumentException("Selected dates fall entirely on weekends. No leave required!");
+            throw new IllegalArgumentException("Selected dates fall entirely on weekends or company holidays. No leave required!");
         }
 
         String type = (dto.getLeaveType() != null && dto.getLeaveType().equalsIgnoreCase("MEDICAL")) ? "MEDICAL" : "ANNUAL";
@@ -259,7 +275,6 @@ public class LeaveService {
     }
 
     public AdminStatsDto getAdminStatistics() {
-        List<User> allUsers = userRepository.findAll();
         long totalEmployees = userRepository.findAll().stream()
                 .filter(user -> user.getRole() != UserRole.ADMIN)
                 .count();
